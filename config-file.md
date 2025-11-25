@@ -14,7 +14,7 @@ Reference for configuring your pyMC Repeater using `config.yaml`.
 - [Duty Cycle Management](#duty-cycle-management)
 - [Storage and Data Management](#storage-and-data-management)
 - [Local MQTT Publishing](#local-mqtt-publishing)
-- [LetsMesh Cloud Integration](#letsmesh-cloud-integration)
+- [LetsMesh Integration](#letsmesh-cloud-integration)
 - [Logging Configuration](#logging-configuration)
 - [Web Interface Settings](#web-interface-settings)
 
@@ -27,7 +27,7 @@ Basic repeater identity and behavior settings.
 ### `repeater.node_name`
 **Type:** `string`  
 **Default:** `"mesh-repeater-01"`  
-**Description:** Friendly name for your repeater node. Used in adverts, web interface, and LetsMesh cloud.
+**Description:** Friendly name for your repeater node. Used in adverts, web interface, and LetsMesh.
 
 ```yaml
 repeater:
@@ -354,14 +354,14 @@ Messages published to:
 
 ---
 
-## LetsMesh Cloud Integration
+## LetsMesh Integration
 
-Publish data to LetsMesh cloud service for network-wide monitoring.
+Publish data to LetsMesh service for network-wide monitoring.
 
 ### `letsmesh.enabled`
 **Type:** `boolean`  
 **Default:** `false`  
-**Description:** Enable/disable LetsMesh cloud publishing.
+**Description:** Enable/disable LetsMesh publishing.
 
 ```yaml
 letsmesh:
@@ -561,28 +561,28 @@ logging:
 
 ## Configuration Tips
 
-### Hardware Setup
+### 🔧 Hardware Setup
 1. Verify GPIO pin numbers match your hardware (use BCM numbering)
 2. Ensure SPI is enabled: `sudo raspi-config` → Interface Options → SPI
 3. Test radio connection before deploying
 
-### Radio Tuning
+### 📡 Radio Tuning
 1. All nodes must use **identical** radio settings
 2. Lower spreading factor = faster but shorter range
 3. Higher TX power = longer range but more power draw
 4. Balance bandwidth vs. range for your deployment
 
-### Network Integration
+### 🌐 Network Integration
 1. Start with local MQTT disabled, enable after testing
 2. Use LetsMesh for cloud monitoring and analytics
 3. Filter unnecessary packet types to reduce bandwidth
 
-### Security
+### 🔒 Security
 1. Keep your identity file secure (contains private key)
 2. Use strong passwords for MQTT authentication
 3. Consider firewall rules for web interface
 
-### Monitoring
+### 📊 Monitoring
 1. Use `INFO` level for normal operation
 2. Switch to `DEBUG` when troubleshooting
 3. Monitor SQLite database size and clean up old data
@@ -620,7 +620,7 @@ logging:
 
 - [GitHub Repository](https://github.com/rightup/pyMC_Repeater)
 - [MeshCore Protocol Documentation](https://github.com/rightup/pyMC_core)
-- [LetsMesh Cloud Dashboard](https://analyzer.letsmesh.sh/)
+- [LetsMesh Dashboard](https://analyzer.letsmesh.sh/)
 
 ---
 

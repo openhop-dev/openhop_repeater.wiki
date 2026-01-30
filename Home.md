@@ -10,36 +10,36 @@ New to pyMC Repeater? Start here:
 
 1. **[Installation Guide](Installation)** - Get your repeater up and running
 2. **[Hardware Setup](Hardware-Setup)** - Connect your LoRa radio module
-3. **[Configuration Guide](Configuration)** - Configure your repeater settings
-4. **[First Boot](First-Boot)** - Verify everything works
+3. **[Configuration Guide](config-file)** - Configure your repeater settings
+4. **[First Boot](First-Boot)** - Verify everything works *(coming soon)*
 
 ---
 
 ## Documentation
 
 ### Setup & Configuration
-- **[Configuration Reference](Configuration)** - Complete `config.yaml` documentation
+- **[Configuration Reference](config-file)** - Complete `config.yaml` documentation
 - [Hardware Setup](Hardware-Setup) - GPIO wiring and hardware configuration
-- [Radio Settings](Radio-Settings) - LoRa parameter tuning guide
-- [Network Planning](Network-Planning) - Deployment best practices
+- [Radio Settings](config-file#radio-configuration) - LoRa parameter tuning guide
+- [Network Planning](Network-Planning) - Deployment best practices *(coming soon)*
 
 ### Features
-- [Web Dashboard](Web-Dashboard) - Using the built-in web interface
-- [LetsMesh Integration](LetsMesh-Integration) - Cloud monitoring setup
-- [MQTT Publishing](MQTT-Publishing) - Local MQTT broker integration
-- [Transport Keys](Transport-Keys) - Advanced flood control
+- [Web Dashboard](Web-Dashboard) - Using the built-in web interface *(coming soon)*
+- [LetsMesh Integration](config-file#letsmesh-integration) - Cloud monitoring setup
+- [MQTT Publishing](config-file#local-mqtt-publishing) - Local MQTT broker integration
+- [Transport Keys](Transport-Keys) - Advanced flood control *(coming soon)*
 
 ### Operation
-- [Monitoring & Logs](Monitoring) - System health and diagnostics
+- [Monitoring & Logs](Troubleshooting#quick-diagnostics) - System health and diagnostics
 - [Troubleshooting](Troubleshooting) - Common issues and solutions
-- [Performance Tuning](Performance-Tuning) - Optimization tips
-- [Upgrading](Upgrading) - Update to latest version
+- [Performance Tuning](Performance-Tuning) - Optimization tips *(coming soon)*
+- [Upgrading](Installation#upgrading) - Update to latest version
 
 ### Advanced Topics
-- [Duty Cycle Management](Duty-Cycle) - Regulatory compliance
-- [Database Management](Database) - SQLite and RRD data
-- [API Reference](API-Reference) - HTTP API endpoints
-- [Development](Development) - Contributing to the project
+- [Duty Cycle Management](config-file#duty-cycle-management) - Regulatory compliance
+- [Database Management](config-file#storage-and-data-management) - SQLite and RRD data
+- [API Reference](API-Reference) - HTTP API endpoints *(coming soon)*
+- [Development](Development) - Contributing to the project *(coming soon)*
 
 ---
 
@@ -51,7 +51,7 @@ pyMC Repeater supports various LoRa hardware:
 - **Waveshare LoRa HAT** (SX1262)
 - **Custom SX1262 boards** via GPIO configuration
 
-See [Hardware Compatibility](Hardware-Compatibility) for full list.
+See [Hardware Compatibility](Hardware-Setup#hardware-compatibility-list) for full list.
 
 ---
 
@@ -66,7 +66,7 @@ See [Hardware Compatibility](Hardware-Compatibility) for full list.
 ## Key Resources
 
 ### Essential Guides
-- **[Configuration Reference](Configuration)**  - Complete config.yaml guide
+- **[Configuration Reference](config-file)**  - Complete config.yaml guide
 - [Installation](Installation) - Step-by-step setup
 - [Troubleshooting](Troubleshooting) - Fix common issues
 
@@ -93,11 +93,11 @@ See [Changelog](Changelog) for full release history.
 
 | Topic | Description |
 |-------|-------------|
-| [Configuration](Configuration) | Complete config.yaml reference |
+| [Configuration](config-file) | Complete config.yaml reference |
 | [Installation](Installation) | Install pyMC Repeater |
 | [Hardware Setup](Hardware-Setup) | Wire your LoRa module |
 | [Troubleshooting](Troubleshooting) | Common issues & fixes |
-| [API Reference](API-Reference) | HTTP API documentation |
+| [API Reference](API-Reference) | HTTP API documentation *(coming soon)* |
 | [LetsMesh Setup](LetsMesh-Integration) | Cloud monitoring |
 
 ---

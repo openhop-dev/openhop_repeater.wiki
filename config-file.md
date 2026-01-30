@@ -7,6 +7,7 @@ Reference for configuring your pyMC Repeater using `config.yaml`.
 ## Table of Contents
 
 - [Repeater Configuration](#repeater-configuration)
+- [Identity Management](Identity-Management.md) ⭐
 - [Mesh Network Settings](#mesh-network-settings)
 - [Radio Configuration](#radio-configuration)
 - [Hardware Configuration (SX1262)](#hardware-configuration-sx1262)
@@ -55,6 +56,8 @@ repeater:
 repeater:
   identity_file: "/etc/pymc_repeater/identity.key"
 ```
+
+**For information about identity management, key generation, and importing firmware keys, see the [Identity Management Guide](Identity-Management.md).**
 
 ### `repeater.cache_ttl`
 **Type:** `integer` (seconds)  

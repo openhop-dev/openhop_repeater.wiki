@@ -61,12 +61,12 @@ repeater:
 
 ### `repeater.cache_ttl`
 **Type:** `integer` (seconds)  
-**Default:** `60`  
+**Default:** `3600`  
 **Description:** How long duplicate packets are remembered to prevent re-forwarding the same packet.
 
 ```yaml
 repeater:
-  cache_ttl: 60
+  cache_ttl: 3600
 ```
 
 ### `repeater.use_score_for_tx`
@@ -95,6 +95,222 @@ repeater:
   send_advert_interval_hours: 10  # Advertise every 10 hours
 ```
 
+### `repeater.allow_discovery`
+**Type:** `boolean`  
+**Default:** `true`  
+**Description:** When enabled, the repeater will automatically respond to discovery packets from other nodes with its node information (node type 2 - repeater).
+
+```yaml
+repeater:
+  allow_discovery: true
+```
+
+---
+
+## Security Configuration
+
+Sec
+
+### `mesh.loop_detect`
+**Type:** `string`  
+**Default:** `minimal`  
+**Options:** `off`, `minimal`, `moderate`, `strict`  
+**Description:** Flood loop detection mode to prevent packet loops.
+- `off`: Disabled
+- `minimal`: Allow up to 3 self-hashes (most lenient)
+- `moderate`: Allow up to 1 self-hash
+- `strict`: Allow 0 self-hashes (no loops allowed)
+
+```yaml
+mesh:
+  loop_detect: minimal
+```
+
+---
+
+## Multiple Identity Configuration
+
+Configure room servers and companions that operate as separate logical nodes on the mesh.
+
+### Room Servers
+
+Room servers act as separate messaging spaces with their own identities.
+
+```yaml
+identities:
+  room_servers:
+    - name: "TestBBS"
+      identity_key: "your_room_identity_key_hex_here"
+      type: "room_server"
+      settings:
+        node_name: "Test BBS Room"
+        latitude: 0.0
+        longitude: 0.0
+        admin_password: "room_admin_password"
+        guest_password: "room_guest_password"
+    - name: "SocialHub"
+      identity_key: "another_identity_key_hex_here"
+      type: "room_server"
+      settings:
+        node_name: "Social Hub"
+        latitude: 0.0
+        longitude: 0.0
+        admin_password: "social_admin_123"
+        guest_password: "social_guest_123"
+```
+
+### Companions
+
+Companions expose the MeshCore frame protocol over TCP for standard clients. One TCP client per companion at a time.
+
+```yaml
+identities:
+  companions:
+    - name: "RepeaterCompanion"
+      identity_key: "your_companion_identity_key_hex_here"
+      settings:
+        node_name: "RepeaterCompanion"
+        tcp_port: 5000
+        bind_address: "0.0.0.0"
+    - name: "BobCompanion"
+      identity_key: "another_companion_identity_key_hex"
+      settings:
+        node_name: "meshcore-bob"
+        tcp_port: 5001
+```
+
+For detailed information about creating and managing identities, see the [Identity Management Guide](Identity-Management.md).urity settings for login/authentication and client sessions.
+
+### `repeater.security.max_clients`
+**Type:** `integer`  
+**Default:** `1`  
+**Description:** Maximum number of authenticated clients allowed simultaneously (across all identities).
+
+```yaml
+repeater:
+  security:
+    max_clients: 1
+```
+
+### `repeater.security.admin_password`
+**Type:** `string`  
+**Default:** `"admin123"`  
+**Description:** Admin password for full access to the repeater interface.
+
+```yaml
+repeater:
+  security:
+    admin_password: "admin123"
+```
+
+### `repeater.security.guest_password`
+**Type:** `string`  
+**Default:** `"guest123"`  
+**Description:** Guest password for limited read-only access (if `allow_read_only` is enabled).
+
+```yaml
+repeater:
+  security:
+    guest_password: "guest123"
+```
+
+### `repeater.security.allow_read_only`
+**Type:** `boolean`  
+**Default:** `false`  
+**Description:** Allow read-only access for clients without password or not in ACL list.
+
+```yaml
+repeater:
+  security:
+    allow_read_only: false
+```
+
+### `repeater.security.jwt_secret`
+**Type:** `string`  
+**Default:** `""` (auto-generated if empty)  
+**Description:** JWT secret key for signing authentication tokens. Auto-generated on first run if not provided. Generate manually with: `python -c "import secrets; print(secrets.token_hex(32))"`
+
+```yaml
+repeater:
+  security:
+    jwt_secret: ""
+```
+
+### `repeater.security.jwt_expiry_minutes`
+**Type:** `integer` (minutes)  
+**Default:** `60`  
+**Description:** JWT token expiry time in minutes. Controls how long users stay logged in before needing to re-authenticate.
+
+```yaml
+repeater:
+  security:
+    jwt_expiry_minutes: 60
+```
+
+---
+
+## Advertisement Rate Limiting
+
+Control advertisement traffic using token bucket rate limiting (per public key).
+
+### `repeater.advert_rate_limit`
+**Type:** `object`  
+**Description:** Token bucket rate limiter for incoming adverts, smoothing burst traffic.
+
+```yaml
+repeater:
+  advert_rate_limit:
+    enabled: false
+    bucket_capacity: 2           # Max burst size per pubkey
+    refill_tokens: 1             # Tokens added per refill interval
+    refill_interval_seconds: 36000  # Refill interval (10 hours)
+    min_interval_seconds: 0      # Hard minimum spacing (0 to disable)
+```
+
+---
+
+## Advertisement Penalty Box
+
+Escalating cooldown system for repeated advert rate limit violations.
+
+### `repeater.advert_penalty_box`
+**Type:** `object`  
+**Description:** Applies escalating penalties to nodes that repeatedly violate rate limits.
+
+```yaml
+repeater:
+  advert_penalty_box:
+    enabled: false
+    violation_threshold: 2       # Violations before cooldown
+    violation_decay_seconds: 43200  # Reset count after 12 hours
+    base_penalty_seconds: 21600  # First penalty (6 hours)
+    penalty_multiplier: 2.0      # Double penalty each time
+    max_penalty_seconds: 86400   # Cap at 24 hours
+```
+
+---
+
+## Adaptive Advertisement Rate Limiting
+
+Dynamically scale rate limits based on mesh network activity level.
+
+### `repeater.advert_adaptive`
+**Type:** `object`  
+**Description:** Adapts rate limits based on mesh busyness: quiet mesh = lenient, busy mesh = strict.
+
+```yaml
+repeater:
+  advert_adaptive:
+    enabled: false
+    ewma_alpha: 0.1              # Smoothing factor (0.0-1.0, higher = faster)
+    hysteresis_seconds: 300      # Delay before tier change takes effect
+    thresholds:
+      quiet_max: 0.05            # Adverts per minute (no limiting)
+      normal_max: 0.20           # Normal tier (1x limits)
+      busy_max: 0.50             # Busy tier (0.5x capacity)
+      # Above busy_max = CONGESTED tier (0.25x capacity)
+```
+
 ---
 
 ## Mesh Network Settings
@@ -113,9 +329,7 @@ mesh:
 
 ---
 
-## Radio Configuration
 
-LoRa radio parameters. **Critical:** Without this section the system will not start. Equally, if incorrect, the system will fail to start.
 
 ### `radio.frequency`
 **Type:** `integer` (Hz)  
@@ -138,8 +352,10 @@ radio:
 ```yaml
 radio:
   tx_power: 14
-```
-
+```     # Enable DIO3 TCXO power supply
+  dio3_tcxo_voltage: 1.8         # TCXO voltage (1.6V, 1.7V, 1.8V, 2.7V, 3.0V, 3.3V)
+  use_dio2_rf: false             # Use DIO2 for RF switching
+  is_waveshare: false     
 ### `radio.bandwidth`
 **Type:** `integer` (Hz)  
 **Default:** `62500` (62.5 kHz)  
@@ -172,22 +388,6 @@ radio:
 radio:
   coding_rate: 8
 ```
-
-### `radio.preamble_length`
-**Type:** `integer` (symbols)  
-**Default:** `17`  
-**Description:** LoRa preamble length.
-
-### `radio.sync_word`
-**Type:** `integer`  
-**Default:** `13380`  
-**Description:** LoRa network ID. Devices with different sync words cannot communicate.
-
-### `radio.crc_enabled`
-**Type:** `boolean`  
-**Default:** `true`  
-**Description:** Enable CRC checking for packet integrity.
-
 ---
 
 ## Hardware Configuration (SX1262)
@@ -228,8 +428,10 @@ sx1262:
 
 ```yaml
 sx1262:
-  use_dio3_tcxo: false      # Enable DIO3 TCXO power supply
-  is_waveshare: false       # Waveshare hardware compatibility mode
+  use_dio3_tcxo: false           # Enable DIO3 TCXO power supply
+  dio3_tcxo_voltage: 1.8         # TCXO voltage (1.6V, 1.7V, 1.8V, 2.7V, 3.0V, 3.3V)
+  use_dio2_rf: false             # Use DIO2 for RF switching
+  is_waveshare: false            # Waveshare hardware compatibility mode
 ```
 
 ---
@@ -305,7 +507,7 @@ storage:
 ```yaml
 storage:
   retention:
-    sqlite_cleanup_days: 31  # Delete SQLite records older than 31 days
+    sqlite_cleanup_days: 31
 ```
 
 **RRD Archives** (automatic):
@@ -319,34 +521,44 @@ storage:
 
 Publish packet data to a local MQTT broker (e.g., Mosquitto, Home Assistant).
 
-### `storage.mqtt.enabled`
+### `mqtt.enabled`
 **Type:** `boolean`  
 **Default:** `false`  
 **Description:** Enable/disable local MQTT publishing.
 
 ```yaml
-storage:
-  mqtt:
-    enabled: true
+mqtt:
+  enabled: true
 ```
 
 ### MQTT Broker Settings
 
 ```yaml
-storage:
-  mqtt:
-    broker: "localhost"
-    port: 1883
-    username: null  # Optional authentication
-    password: null
+mqtt:
+  broker: "localhost"
+  port: 1883
+  use_websockets: false    # Use WebSocket transport (ports: 80, 443, 9001)
+  username: null           # Optional authentication
+  password: null
+```
+
+### TLS/SSL Configuration
+
+```yaml
+mqtt:
+  tls:
+    enabled: false
+    ca_cert: null                  # Custom CA certificate (null for system default)
+    client_cert: null              # Client certificate for mutual TLS
+    client_key: null               # Client key for mutual TLS
+    insecure: false                # Skip certificate verification (not recommended)
 ```
 
 ### Topic Structure
 
 ```yaml
-storage:
-  mqtt:
-    base_topic: "meshcore/repeater"
+mqtt:
+  base_topic: "meshcore/repeater"
 ```
 
 Messages published to:
@@ -385,8 +597,10 @@ letsmesh:
 **Type:** `integer`  
 **Default:** `0`  
 **Options:**
-- `0` - Europe (mqtt-eu-v1.letsmesh.net)
-- `1` - US West (mqtt-us-v1.letsmesh.net)
+- `0` - Europe (mqtt-eu-v1.letsmesh.net) - single built-in broker
+- `1` - US West (mqtt-us-v1.letsmesh.net) - single built-in broker
+- `-1` or `null` - All built-in brokers (maximum redundancy)
+- `-2` - Only custom brokers (ignores built-in brokers)
 
 ```yaml
 letsmesh:
@@ -395,12 +609,41 @@ letsmesh:
 
 ### `letsmesh.status_interval`
 **Type:** `integer` (seconds)  
-**Default:** `60`  
+**Default:** `300`  
 **Description:** Heartbeat interval for status updates (uptime, packet counts).
 
 ```yaml
 letsmesh:
-  status_interval: 60
+  status_interval: 300
+```
+
+### `letsmesh.owner` and `letsmesh.email`
+**Type:** `string`  
+**Default:** `""`  
+**Description:** Owner name and email for identification on LetsMesh network.
+
+```yaml
+letsmesh:
+  owner: "Your Name"
+  email: "your.email@example.com"
+```
+
+### `letsmesh.additional_brokers`
+**Type:** `list of objects`  
+**Description:** Additional custom MQTT brokers for private or backup connectivity.
+
+```yaml
+letsmesh:
+  broker_index: 0  # EU primary
+  additional_brokers:
+    - name: "Backup Server"
+      host: "mqtt-backup.mydomain.com"
+      port: 8883
+      audience: "mqtt-backup.mydomain.com"
+    - name: "Custom Primary"
+      host: "mqtt-1.mydomain.com"
+      port: 443
+      audience: "mqtt-1.mydomain.com"
 ```
 
 ### Packet Type Filtering
@@ -461,6 +704,33 @@ web:
   cors_enabled: false
 ```
 
+### `web.web_path`
+**Type:** `string` (path)  
+**Default:** Built-in path (null)  
+**Description:** Custom path to web frontend files. Allows overriding the default built-in web interface.
+
+```yaml
+web:
+  web_path: null  # Use default built-in interface
+  # web_path: "/opt/custom-web-ui"  # Or use custom path
+```
+letsmesh:
+  enabled: true
+```
+
+### `letsmesh.iata_code`
+**Type:** `string`  
+**Default:** `"Test"`  
+**Description:** Airport/location code for grouping nodes geographically (e.g., "SFO", "LHR", "NYC").
+
+```yaml
+letsmesh:
+  iata_code: "NYC"
+```
+
+### `letsmesh.broker_index`
+**Type:** `integer`  
+**Default:** `0`  
 ---
 
 ## Example Configurations

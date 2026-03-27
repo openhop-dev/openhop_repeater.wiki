@@ -130,7 +130,7 @@ sudo ./convert_firmware_key.sh \
 2. **Derives** the public key using Ed25519 scalar multiplication
 3. **Calculates** the node address (first byte of public key)
 4. **Creates** a timestamped backup of your current config.yaml
-5. **Imports** the key into `mesh.identity_key` field
+5. **Imports** the key into `repeater.identity_key` field
 6. **Offers** to restart the repeater service automatically
 
 #### Expected Output
@@ -194,14 +194,14 @@ The identity file should contain exactly 128 hex characters (64 bytes) represent
 - Security-conscious setups
 - Manual key management
 
-### Method 2: Using `mesh.identity_key`
+### Method 2: Using `repeater.identity_key`
 
 Store the key directly in config.yaml as a binary field.
 
 **Configuration:**
 
 ```yaml
-mesh:
+repeater:
   identity_key: !!binary |
     mHvdaZYwGXNR8rMED9GbLuDe41fdaaYwGXNR8rMED9G...
 ```
@@ -217,7 +217,7 @@ mesh:
 If both methods are configured, the repeater uses this priority:
 
 1. `repeater.identity_file` (if set and file exists)
-2. `mesh.identity_key` (if set in config)
+2. `repeater.identity_key` (if set in config)
 3. Auto-generated identity (if neither is set)
 
 ---
@@ -333,7 +333,7 @@ sudo systemctl restart pymc-repeater
 ### 6. Secure Config Files
 
 ```bash
-# Protect config.yaml if using mesh.identity_key
+# Protect config.yaml if using repeater.identity_key
 sudo chmod 600 /etc/pymc_repeater/config.yaml
 sudo chown root:root /etc/pymc_repeater/config.yaml
 ```
@@ -414,8 +414,8 @@ If you imported a firmware key but the address is different:
 **Verify key was imported correctly:**
 
 ```bash
-# Check if mesh.identity_key exists in config
-grep -A 5 "mesh:" /etc/pymc_repeater/config.yaml | grep identity_key
+# Check if repeater.identity_key exists in config
+grep -A 5 "repeater:" /etc/pymc_repeater/config.yaml | grep identity_key
 ```
 
 **Recalculate address from key:**
